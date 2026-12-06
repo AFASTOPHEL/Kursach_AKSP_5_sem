@@ -1,0 +1,76 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: daily-planner-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  auth-service:
+    build: ./services/auth-service
+    container_name: daily-planner-auth
+    environment:
+      PORT: 4001
+      MONGO_URI: mongodb://mongodb:27017/auth_db
+      JWT_SECRET: coursework_jwt_secret
+    ports:
+      - "4001:4001"
+    depends_on:
+      - mongodb
+    restart: on-failure
+
+  diary-service:
+    build: ./services/diary-service
+    container_name: daily-planner-diary
+    environment:
+      PORT: 4002
+      MONGO_URI: mongodb://mongodb:27017/diary_db
+    ports:
+      - "4002:4002"
+    depends_on:
+      - mongodb
+    restart: on-failure
+
+  planner-service:
+    build: ./services/planner-service
+    container_name: daily-planner-planner
+    environment:
+      PORT: 4003
+      MONGO_URI: mongodb://mongodb:27017/planner_db
+    ports:
+      - "4003:4003"
+    depends_on:
+      - mongodb
+    restart: on-failure
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: daily-planner-gateway
+    environment:
+      PORT: 4000
+      JWT_SECRET: coursework_jwt_secret
+      AUTH_SERVICE_URL: http://auth-service:4001
+      DIARY_SERVICE_URL: http://diary-service:4002
+      PLANNER_SERVICE_URL: http://planner-service:4003
+    ports:
+      - "4000:4000"
+    depends_on:
+      - auth-service
+      - diary-service
+      - planner-service
+    restart: on-failure
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:4000/
+    container_name: daily-planner-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  mongo_data:

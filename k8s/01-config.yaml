@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: daily-planner
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: daily-planner
+data:
+  AUTH_SERVICE_URL: "http://auth-service:4001"
+  DIARY_SERVICE_URL: "http://diary-service:4002"
+  PLANNER_SERVICE_URL: "http://planner-service:4003"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+  namespace: daily-planner
+type: Opaque
+stringData:
+  JWT_SECRET: "coursework_jwt_secret"

@@ -1,0 +1,26 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type DiaryEntry @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  date: String!
+  title: String!
+  content: String!
+  mood: String
+  createdAt: String!
+}
+
+type Query {
+  diaryEntries(date: String!): [DiaryEntry!]!
+}
+
+type Mutation {
+  createDiaryEntry(
+    date: String!
+    title: String!
+    content: String!
+    mood: String
+  ): DiaryEntry!
+  deleteDiaryEntry(id: ID!): Boolean!
+}

@@ -1,0 +1,31 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+type Task @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  date: String!
+  title: String!
+  isCompleted: Boolean!
+  priority: TaskPriority!
+}
+
+type Query {
+  tasks(date: String!): [Task!]!
+}
+
+type Mutation {
+  createTask(
+    date: String!
+    title: String!
+    priority: TaskPriority = MEDIUM
+  ): Task!
+  toggleTaskStatus(id: ID!): Task!
+  deleteTask(id: ID!): Boolean!
+}
